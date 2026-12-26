@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "git-converge"
+version = "0.1.0"
+description = "Verify git working trees are in sync before destructive operations. Exit 0 = converged, 1 = blockers found, 2 = config error or internal error."
+requires-python = ">=3.13,<3.14"
+license = "MIT"
+dependencies = []  # zero third-party runtime deps
+
+[project.scripts]
+git-converge = "git_converge.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/git_converge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+
+[tool.ruff]
+src = ["src"]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "S", "UP"]
+# S603 (subprocess without full path) and S607 (start-process-with-partial-path) fire on
+# ["git", ...] calls. Explicit arg lists (shell=False) are the
+# secure posture; the partial-path form is intentional (git must be on PATH).
+# Suppressed per-file for git_runner.py where all subprocess calls are controlled.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"src/git_converge/git_runner.py" = ["S403", "S404", "S603", "S607"]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.410",
+    "pytest>=9.0.3",
+    "ruff>=0.15.16",
+]

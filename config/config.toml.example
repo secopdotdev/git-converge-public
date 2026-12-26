@@ -1,0 +1,59 @@
+# git-converge configuration
+# ---------------------------------------------------------------------------
+# Location:
+#   Windows:     %APPDATA%\git-converge\config.toml
+#   Linux/macOS: ~/.config/git-converge/config.toml
+#   Override:    git-converge --config <path>
+#
+# Security: set this file to owner-readable only.
+#   Linux/macOS: chmod 600 ~/.config/git-converge/config.toml
+#   Windows:     icacls "%APPDATA%\git-converge\config.toml" /inheritance:r /grant:r "%USERNAME%:M"
+#
+# NEVER store SSH keys, passwords, or secrets in this file.
+# Authentication is via the system SSH agent (ssh-agent / Pageant / Windows
+# OpenSSH agent service). Use ~/.ssh/config Host aliases for per-host options.
+# ---------------------------------------------------------------------------
+
+# Optional: path to the JSONL run-log file (UTC ISO-8601 timestamps).
+# If absent, no run log is written.
+# log_path = "~/.local/share/git-converge/runs.jsonl"
+
+# ---------------------------------------------------------------------------
+# [[repos]] — declare each repository and its remote working trees.
+#
+# Required fields per repo:
+#   name       — unique identifier used with --repo selector
+#   local_path — absolute path to the local working tree
+#   branch     — branch to track. Only the commit checked out in each tree is compared
+#                with it; --apply checks this branch out before pulling a stale tree
+#
+# [[repos.remotes]] — one entry per remote SSH working tree.
+#   host   — SSH Host alias from ~/.ssh/config (never an IP for prod use)
+#   path   — absolute path to the working tree on the remote host
+#   branch — branch expected on this remote (can differ per remote)
+# ---------------------------------------------------------------------------
+
+[[repos]]
+name        = "demo-app"
+local_path  = "C:/code/demo-app"    # Windows path; use forward slashes
+branch      = "main"
+
+  [[repos.remotes]]
+  host   = "server-01"        # matches Host entry in ~/.ssh/config
+  path   = "/home/dev/repos/demo-app"
+  branch = "main"
+
+  [[repos.remotes]]
+  host   = "server-02"
+  path   = "/opt/repos/demo-app"
+  branch = "main"
+
+[[repos]]
+name        = "demo-service"
+local_path  = "C:/code/demo-service"
+branch      = "main"
+
+  [[repos.remotes]]
+  host   = "server-01"
+  path   = "/home/dev/repos/demo-service"
+  branch = "main"
